@@ -1,0 +1,12 @@
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# VS Code workspace settings
+.vscode/
+
+# Environment & local secrets (just in case)
+.env
+*.pem
