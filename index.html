@@ -287,7 +287,8 @@
     <div class="lights-container" id="lights"></div>
 
     <!-- Cozy Music Toggle -->
-    <button class="music-toggle" id="music-btn" onclick="toggleMusic()">🔊 Musik til</button>
+    <button class="music-toggle" id="music-btn" onclick="toggleMusic()">🔇 Musik fra</button>
+    <audio id="bg-music" loop playsinline></audio>
 
     <div class="container" id="gift-stage">
         <h1>Glædelig Jul, Mor! 🎄</h1>
@@ -372,10 +373,9 @@
             });
         }
 
-        // 3. Soft Cozy Christmas Music Box (Web Audio API - zero external files)
-        let audioCtx = null;
+        // 3. Soft Cozy Christmas Music Box (HTML5 <audio> via in-memory WAV so iOS treats it as media audio)
         let isMusicPlaying = false;
-        let melodyTimer = null;
+        const bgMusic = document.getElementById('bg-music');
 
         const melody = [
             [261.63, 0.45],
@@ -411,56 +411,67 @@
             [0, 0.8]
         ];
 
-        function playNote(freq, duration) {
-            if (!audioCtx || !isMusicPlaying || freq === 0) return;
+        (function prepareAudioTrack() {
+            const sampleRate = 22050;
+            const totalDuration = melody.reduce((sum, [, dur]) => sum + dur, 0);
+            const numSamples = Math.floor(totalDuration * sampleRate);
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
 
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            function writeString(offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
 
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, numSamples * 2, true);
 
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.4);
+            let offset = 44;
+            for (const [freq, dur] of melody) {
+                const noteSamples = Math.floor(dur * sampleRate);
+                for (let i = 0; i < noteSamples; i++) {
+                    let sample = 0;
+                    if (freq > 0) {
+                        const t = i / sampleRate;
+                        const env = Math.min(1, t / 0.02) * Math.exp(-3.2 * (t / dur));
+                        const tone = Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(4 * Math.PI * freq * t);
+                        sample = tone * env * 0.28;
+                    }
+                    const s = Math.max(-1, Math.min(1, sample));
+                    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                    offset += 2;
+                }
+            }
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + duration * 1.45);
-        }
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            bgMusic.src = URL.createObjectURL(blob);
+        })();
 
         function startCozyMusic() {
-            if (isMusicPlaying) return;
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-
-            if (!audioCtx) {
-                audioCtx = new AudioContext();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-
-            isMusicPlaying = true;
-            updateMusicBtn();
-
-            let index = 0;
-            function step() {
-                if (!isMusicPlaying) return;
-                const [freq, dur] = melody[index];
-                playNote(freq, dur);
-                index = (index + 1) % melody.length;
-                melodyTimer = setTimeout(step, dur * 1000);
-            }
-            step();
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                updateMusicBtn();
+            }).catch(() => {
+                isMusicPlaying = false;
+                updateMusicBtn();
+            });
         }
 
         function stopCozyMusic() {
+            bgMusic.pause();
             isMusicPlaying = false;
-            clearTimeout(melodyTimer);
             updateMusicBtn();
         }
 
