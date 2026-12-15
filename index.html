@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glædelig Jul, Mor! 🎄</title>
+    <!-- Confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #1a472a 0%, #0d2616 100%);
+            font-family: 'Georgia', serif;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #f8b229;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        p.instruction {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            margin-bottom: 40px;
+            font-family: sans-serif;
+        }
+
+        /* Gift Box Styling */
+        .gift-box {
+            font-size: 110px;
+            cursor: pointer;
+            user-select: none;
+            display: inline-block;
+            animation: wiggle 2s infinite;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+        }
+
+        .gift-box:active {
+            transform: scale(0.9);
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+            75% { transform: rotate(-3deg); }
+        }
+
+        /* Revealed Card Styling */
+        .card {
+            display: none;
+            background: #fffdf9;
+            color: #2c2c2c;
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 3px solid #d4af37;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .card h2 {
+            color: #b22222;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .details {
+            background: #f4efe6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: sans-serif;
+            line-height: 1.6;
+        }
+
+        .details strong {
+            color: #1a472a;
+        }
+
+        .signature {
+            font-style: italic;
+            color: #555;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="gift-stage">
+        <h1>Glædelig Jul, Mor! 🎄</h1>
+        <p class="instruction">Tryk på gaven for at åbne den...</p>
+        <div class="gift-box" onclick="openGift()">🎁</div>
+    </div>
+
+    <div class="container">
+        <div class="card" id="message-card">
+            <h2>✨ Luksus Brunch på Nimb ✨</h2>
+            <p>Kære Mor,</p>
+            <p>Vi vil gerne forkæle dig med en hyggelig formiddag og en lækker brunch i smukke omgivelser.</p>
+            
+            <div class="details">
+                <strong>Sted:</strong> Nimb Brasserie, København<br>
+                <strong>Dato:</strong> Lørdag d. 23. januar 2027<br>
+                <strong>Tidspunkt:</strong> Kl. 12:00<br>
+                <strong>Pris:</strong> Alt er betalt! 🥂
+            </div>
+
+            <p>Vi glæder os helt vildt til at fejre dig!</p>
+            <p class="signature">Kærlig hilsen,<br>Dine piger ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        function openGift() {
+            // Trigger confetti
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#d4af37', '#b22222', '#1a472a', '#ffffff']
+            });
+
+            // Hide gift, show card
+            document.getElementById('gift-stage').style.display = 'none';
+            document.getElementById('message-card').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
